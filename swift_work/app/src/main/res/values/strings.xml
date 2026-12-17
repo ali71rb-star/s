@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Swift Player Created by A brothers</string>
-    <string name="player_touch_accessibility_description">Only bypasses screen-reader touch exploration inside Swift Player when Gesture-Only mode and One-Finger Gestures are enabled. Normal screen-reader touch is restored on dialogs, calls, and other screens.</string>
-</resources>
