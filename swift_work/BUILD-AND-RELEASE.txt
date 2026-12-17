@@ -1,0 +1,75 @@
+Swift Player Created by A brothers — display version 1.0, internal build 12.
+This archive does not contain the private release signing key. Keep the key and password outside the repository. Only publish the signed APK.
+
+Open SwiftPlayer in Android Studio. Use JDK 17, Android SDK Platform 37 and Build-Tools 37.0.0. Configure the SDK in Android Studio or supply local.properties; the Gradle wrapper resolves dependencies from the configured repositories. From SwiftPlayer, run ./gradlew :app:testDebugUnitTest or (Windows) gradlew.bat :app:testDebugUnitTest.
+
+For an updatable release, keep signing/elite-release.p12 outside the repository and store its base64 content as GitHub Actions secret ELITE_KEYSTORE_BASE64; store its password as ELITE_STORE_PASSWORD; key alias elite-player, PKCS12, same store and key password. Run ./gradlew :app:assembleRelease :app:lintRelease (Windows: gradlew.bat). Release build checks the original certificate. SHA-256 cert: 9a04a395fd00ec6556597f12a25c41ee9d7d4cc09128dd01e85895acb425e7ac. Preserve package name com.abrothers.swiftplayer and raise the internal versionCode for future releases. Source supports feature-equivalent builds, not guaranteed byte-for-byte identical output.
+
+GitHub: publish the new signed APK unmodified, then update repository metadata with a higher release number than your previously published release if needed. The in-app version remains 1.0. This build has not been published to your repo. The presently checked GitHub APK (build 9) matches the original release signer. An installed app signed by a different key cannot accept this key as an in-place Android update.
+
+Manifest/installer review: no new privileged permissions, no Play Protect bypass, private APK staging and OS installer confirmation retained. R8 and protected local assets retained. For a suspected erroneous block, submit the exact signed APK through Google Play Protect developer review: https://developers.google.com/android/play-protect/warning-dev-guidance
+
+Open with uses exact document or file identity (not merely filename) plus Android-granted access. Unresolvable read-only providers cannot be changed silently. Back closes playback and cancels the media notification; resume data is saved. Tester modes separate playback, storage/permissions and update checks. Granted storage probes are read-only and the tester does not modify user media. No physical-phone or Google Play Protect verdict was verified.
+
+249 automated checks passed; release lint had 0 errors; signature and ZIP alignment verified. APK SHA-256: b80f3b74fcab3f0e93da99ee2ef45d6e25b170d55bf7b261034394626a30caef
+
+--- UPDATE (internal build 11) ---
+Changes: More Options swap/Open-with cleanup, bottom Rewind/Pause/Fast Forward row, USB OTG storage, Move/Copy with progress, extracted-ZIP media in All Files, notification Rewind/Fast Forward, new manual "APK Tester", versionCode 10 -> 11. Signing key and package name unchanged.
+GitHub Actions: workflow is .github/workflows/build-signed-apk.yml. In the repo, Settings > Secrets > Actions add:
+  ELITE_STORE_PASSWORD   = the keystore password
+  ELITE_KEYSTORE_BASE64  = output of: base64 -w0 signing/elite-release.p12
+Never commit signing/ (see .gitignore). The workflow fails if the APK is not signed by certificate 9a04a395...e7ac.
+The verification/ folder describes the OLD build 10 only.
+
+BUILD METHOD (same as the Radio project)
+- Upload this zip with the GitHub tool. It builds with Gradle 8.9 (pinned in .github/workflows/build-apk.yml), AGP 8.5.2, Kotlin 2.0.21, "gradle assembleDebug". There is no gradle wrapper on purpose.
+- compileSdk/targetSdk 34 and media3 1.4.1 are used so that AGP 8.5.2 builds it.
+- Signing: if the password of signing/elite-release.p12 is available (GitHub secret ELITE_STORE_PASSWORD, or signing/signing.properties with the line storePassword=...), the APK is signed with the ORIGINAL key and can update the installed app. Otherwise it is signed with the temporary debug key and can NOT update a release-signed install (uninstall first).
+
+
+--- UPDATE (internal build 12) ---
+Changes: Added Audio Settings > Select Control By with Show Controls and Gestures, Show Controls, and Hide Controls and Use Only with Gestures. Added player gestures: right/left = fast-forward/rewind; in Open With, up/down = volume up/down; in the app player, up/down = next/previous. Gesture pointer count follows Android touch-exploration state (two fingers with screen-reader touch exploration, one finger otherwise). Notification playback-state updates no longer repost custom RemoteViews on every state/seek update, to avoid replacing notification accessibility nodes and disrupting focus. Notification Play/Pause action now has a stable label. Internal versionCode raised to 12.
+
+Note: Gesture behavior involving TalkBack must be verified on a physical device; TalkBack can reserve some multi-finger gestures at the system level. No APK build or device-level accessibility test was run in this environment.
+
+
+--- UPDATE (internal build 13) ---
+Changes: Screen-reader gesture detection now checks enabled spoken accessibility services and touch-exploration services rather than relying only on the TalkBack touch-exploration flag. Added Audio Settings > Repeat Media to enable or hide the player Repeat Media control. When enabled in the player, the current file repeats; this takes priority over Auto Play Next File. The player Play/Pause label reflects the current playback state. Internal versionCode raised to 13.
+
+No Gradle build or physical-device accessibility test was run in this environment. Verify gestures with TalkBack and other installed screen readers on a device.
+
+--- UPDATE (internal build 14) ---
+Changes: Player gestures now snapshot accessibility state at touch start, use the two-finger midpoint for screen-reader gestures, and require two fingers when an accessibility service/touch exploration is active; otherwise they require one finger. Gesture actions are announced through accessibility only when a screen reader/accessibility service is active. With accessibility off, gestures do not trigger app speech or system volume UI announcements. Internal versionCode raised to 14.
+
+No Gradle build or physical-device testing with multiple screen readers was run in this environment. Verify gesture pass-through on each target screen reader/device because Android accessibility services may reserve multi-touch gestures before an app receives them.
+
+
+--- UPDATE (internal build 15) ---
+Added an optional Swift Player Touch Control accessibility service. When explicitly enabled, it bypasses Android touch exploration only inside the player window when Hide Controls and Use Only with Gestures and Use One Finger Gestures are both enabled. It restores normal touch exploration when the player loses focus, a dialog/call takes focus, or the user leaves the player. This does not disable Jieshuo itself. Internal versionCode raised to 15; displayed versionName remains 1.0.
+
+Build and device verification note: this environment did not have Gradle or an Android SDK, so an APK build and physical-device test were not possible here. Test on Android 11 or newer with Jieshuo enabled, including an incoming call and an in-app dialog, before relying on the feature.
+
+--- UPDATE (native player touch + browse focus restoration) ---
+Replaced the optional PlayerTouchAccessibilityService bypass with an in-app player gesture surface. In Gesture-Only mode, when the existing one-finger option is enabled and touch exploration is active, the Activity handles hover movement as player gestures; the screen reader remains enabled and no extra Accessibility Service permission is requested. A double-tap on the gesture surface toggles playback. The screen-reader gesture surface is removed whenever the player loses window focus or the user leaves the player.
+
+Playback started from Browse now saves the exact source list state (root, folder, media type, Folders/All Files/Favorites mode, search query, parent-folder stack, visible row and scroll offset). Back restores that same list and returns accessibility focus to the current/started file. Stable list item IDs were added to reduce focus loss during adapter refreshes. Internal versionCode/versionName are unchanged.
+
+Verification note: XML parsing and ZIP integrity can be checked in this environment, but Android SDK/Gradle is not installed here; a real Android build and Jieshuo gesture/focus test on the target phone are still required. Android touch-exploration hover delivery can vary by screen reader/version, so the one-finger gesture surface must be verified on device.
+
+
+--- UPDATE (gesture recognition, adjustment announcement + nested-folder return fix) ---
+Fixed the overlap between ordinary slow one-finger swipes and double-tap-hold adjustment: movement of 16dp or more before the 350ms stationary hold cancels adjustment arming; ordinary directional swipes are accepted at the 64dp threshold regardless of duration. Added a hover-exit endpoint check so a final swipe position is still recognized when the screen reader sends no threshold-crossing MOVE. Hover and touch sources, pointer count, timing, thresholds, settings, rejected gestures and action results are captured in APK Tester gesture diagnostics. Double-tap-hold horizontal drag still adjusts speed; vertical drag still adjusts media volume, and ACTION_UP announces the final value. The Gesture-Only player surface remains blank/unlabelled while retaining double-tap Play/Pause activation. Browse return state is serialized before playback (folder path, mode, query, parent stack, list position and focused item) and restored on Back, including after Activity recreation; playback resumed from Home no longer reuses an old browse snapshot. Build versionCode 15 and versionName 1.0 remain unchanged.
+
+Verification: 13 pure gesture-logic checks passed, including all four directions, slow-swipe disarming, double-tap-hold adjustment gating and adjustment axes. ZIP/source structure and XML will be validated. No Android SDK or Gradle executable is present in this environment, so no APK build or physical-device/Jieshuo test is claimed. APK Tester logging must be enabled during a reproduction for the event trace to be included in the exported report.
+
+
+--- UPDATE (screen-reader hover adjustment + Browse-only focus scope) ---
+The hover-event path now implements the same gesture sequence as the touch-event path: a quick first tap, second tap within the configured window, stationary hold, then continuous drag tracking. Horizontal drag right increases speed and left decreases speed; vertical drag up increases media volume and down decreases it. Both hover EXIT and touch ACTION_UP apply final coordinates and announce the final value. Duplicate touch events are suppressed while a matching hover gesture owns the sequence. Repeated pending logs are reduced to one per gesture. Browse focus restoration is now a one-shot operation limited to the intended `row:` media file/folder item on Browse Back or Player Back; the repeating 2.3-second focus retry loop was removed. Generic controls, settings, menus and other screens no longer capture or restore focus. VersionCode 15 and VersionName 1.0 are unchanged.
+
+Verification: pure Kotlin gesture and focus logic tests were expanded. Android SDK/Gradle is not installed in this environment, so no APK compilation or physical Xiaomi/Jieshuo test is claimed.
+
+--- UPDATE (gesture stream ownership + strict Browse focus scope) ---
+Focus restoration is now explicitly validated against the currently loaded Browse file/folder rows. It is cancelled immediately if the user starts another touch interaction, moves screen-reader hover focus, opens a choice dialog, or the Browse window loses focus. Scroll/focus restoration is not applied to toolbar, search, menu, settings or other option controls.
+The raw-touch and screen-reader-hover paths now use first-event ownership for a physical gesture, preventing the same swipe/adjustment from being executed twice when Android delivers both event streams. The hover path can also initialize from HOVER_MOVE when HOVER_ENTER is absent. Normal one-finger swipes retain the requested mapping: right=Fast Forward, left=Rewind, up=Next Track, down=Previous Track. Double-tap, hold the second tap stationary, then drag: right=increase speed, left=decrease speed, up=increase media volume, down=decrease media volume; values update while dragging and are announced on release. VersionCode 15 and VersionName 1.0 are unchanged.
+
+Verification note: pure gesture logic tests and static ZIP/XML checks are run for this archive. Android SDK/Gradle are not installed in the working environment, so no APK compilation or physical Xiaomi/Jieshuo test is claimed.
