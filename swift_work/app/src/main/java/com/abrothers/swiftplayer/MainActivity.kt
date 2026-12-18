@@ -1054,7 +1054,7 @@ class MainActivity : Activity() {
     private fun updateOwnTouch() {
         val on = screen == "player" && prefs.bool("ownTouch", false) && prefs.str("controlBy", "controls_gestures") != "controls_only"
         if (on != GestureTouchService.wanted) gestureLog("Own touch ${if (on) "requested" else "released"}: service connected=${GestureTouchService.instance != null}, ready=${GestureTouchService.ready}")
-        GestureTouchService.wanted = on
+        GestureTouchService.apply(on)
     }
     private fun readerTouchMode() = !prefs.bool("gestureNoReader", false) && !ownTouchActive() && getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
 
@@ -2257,7 +2257,7 @@ class MainActivity : Activity() {
         if (::updates.isInitialized) { updates.attach(); updates.installPendingIfPermitted() }
     }
     override fun onStop() {
-        GestureTouchService.wanted = false
+        GestureTouchService.apply(false)
         if (::prefs.isInitialized && !prefs.bool("background") && !isChangingConfigurations) service?.pause()
         if (tutorialPlayer != null) runCatching { tutorialPlayer?.pause() }
         service?.save(); if (::updates.isInitialized) updates.detach(); super.onStop()
@@ -2275,6 +2275,7 @@ class MainActivity : Activity() {
         if (screen == "player" && externalMode) backToCaller() else if (fullScreenVideo) setVideoFullScreen(false) else backAction()
     }
     override fun onDestroy() {
+        GestureTouchService.apply(false)
         service?.save(); service?.onChange = null; service?.setSurface(null)
         if (bound) { runCatching { unbindService(connected) }; bound = false }
         scanJob?.cancel(true); statsJob?.cancel(true); workers.shutdownNow(); transferWorker.shutdownNow()
