@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Swift Player Created by A brothers</string>
+    <string name="gesture_service_description">Lets Swift Player use its own one finger gestures on the player screen while a screen reader is running. It works only while the player screen of Swift Player is open and does not read or change anything on the screen.</string>
+</resources>
