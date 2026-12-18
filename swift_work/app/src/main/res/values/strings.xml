@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Swift Player Created by A brothers</string>
-    <string name="gesture_service_summary">Gives Swift Player one finger gestures while a screen reader is on</string>
-    <string name="gesture_service_description">Swift Player Own Touch is used only by the player screen of Swift Player Created by A brothers. When you turn on One Finger Gestures with Screen Reader in Audio Settings, this service lets the player screen receive your touches directly, so one finger swipes change the track or seek, and hold and drag changes the playback speed and volume, while your screen reader stays on. It works only while the player screen is open and stops as soon as you leave it. It does not read, collect or change anything on the screen.</string>
-</resources>
