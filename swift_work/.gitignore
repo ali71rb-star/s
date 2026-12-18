@@ -1,0 +1,7 @@
+signing/
+*.p12
+*.jks
+local.properties
+build/
+.gradle/
+signing/signing.properties
